@@ -11,3 +11,9 @@ id = "f6b4398034964fcea4b08661c06c12a8"
 # well inside the free plan's 1,000 a month.
 [triggers]
 crons = ["5 * * * *"]
+
+# Website visit counts: day and sending site only.
+[[d1_databases]]
+binding = "USAGE"
+database_name = "currensor-usage"
+database_id = "90885285-73b9-485e-979e-132b7d6fb467"

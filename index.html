@@ -437,6 +437,18 @@
             localStorage.setItem('currensor-theme', dark ? 'dark' : 'light');
         }
 
+        // ── Visit count ──
+        // Sends only the name of the site that brought the visitor. Opening the page once with
+        // #not-me stops this browser being counted, so our own visits stay out of the numbers.
+        function countVisit() {
+            if (location.hash === '#not-me') localStorage.setItem('currensor-not-counted', '1');
+            if (location.hostname !== 'kay0sstheory.github.io' || localStorage.getItem('currensor-not-counted')) return;
+            let source = new URLSearchParams(location.search).get('utm_source') || '';
+            try { source = source || new URL(document.referrer).hostname; } catch (e) {}
+            if (source !== location.hostname) navigator.sendBeacon('https://currensor-rates.currensor-mcp.workers.dev/visit', source);
+        }
+        try { countVisit(); } catch (e) {}
+
         // ── Fetch Rates ──
         // Returns the hourly service's update time when it answered, otherwise null.
         async function fetchRates() {
