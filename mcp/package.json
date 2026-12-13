@@ -14,7 +14,7 @@
     "refresh:rates": "curl -s 'https://currensor-rates.currensor-mcp.workers.dev/rates' | head -c 300"
   },
   "devDependencies": {
-    "wrangler": "^4.147.0"
+    "wrangler": "^4.172.1"
   },
   "license": "MIT"
 }
