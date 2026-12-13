@@ -1,5 +1,4 @@
-# Hourly rates service (npm run deploy:rates). Feeds the website now, and the plugin
-# once the store reviews are done. Secret: OXR_APP_ID (wrangler secret put -c wrangler.rates.toml).
+# Hourly rates service (npm run deploy:rates). Feeds the website and the plugin. Secret: OXR_APP_ID (wrangler secret put -c wrangler.rates.toml).
 name = "currensor-rates"
 main = "src/rates-worker.js"
 compatibility_date = "2026-09-01"

@@ -1,6 +1,7 @@
 // Currensor MCP server: one stateless endpoint (/mcp) that Claude and ChatGPT both connect to.
 import { convert, formatAmount } from './convert.js';
 import { getUsdRates } from './rates.js';
+import { readRates } from './hourly-rates.js';
 import { CARD_HTML, CARD_MIME, CARD_URI } from './card.js';
 import { clientFromUserAgent, recordUsage } from './usage.js';
 
@@ -98,6 +99,12 @@ function summaryText(conversion, updated) {
     return `${lines.join('\n')}\n(Mid-market rates as of ${updated.slice(0, 10)}. The user already sees these figures on an interactive card, so add context rather than repeating them.)`;
 }
 
+// A few currencies only have a daily rate; a conversion touching one reports that older date.
+function publishedBy(conversion, rates) {
+    const codes = [conversion.from, ...conversion.results.map(r => r.code)];
+    return codes.some(code => rates.daily?.codes.includes(code)) ? rates.daily : rates;
+}
+
 async function callConvert(args, rateSource) {
     let rates;
     try {
@@ -107,9 +114,10 @@ async function callConvert(args, rateSource) {
     }
     try {
         const conversion = convert(args || {}, rates.rates);
+        const { updated, source } = publishedBy(conversion, rates);
         return {
-            content: [{ type: 'text', text: summaryText(conversion, rates.updated) }],
-            structuredContent: { ...conversion, updated: rates.updated, source: rates.source },
+            content: [{ type: 'text', text: summaryText(conversion, updated) }],
+            structuredContent: { ...conversion, updated, source },
             _meta: CARD_LINK,
         };
     } catch (error) {
@@ -255,7 +263,9 @@ export default {
         if (url.pathname === '/mcp') {
             if (request.method === 'POST') {
                 const client = clientFromUserAgent(request.headers.get('User-Agent'));
-                return handleMcpPost(request, getUsdRates, usage =>
+                // The hourly copy kept by the rates service; the daily feeds take over if it is old or missing.
+                const rateSource = () => env.RATES ? readRates({ store: env.RATES, fallback: () => getUsdRates() }) : getUsdRates();
+                return handleMcpPost(request, rateSource, usage =>
                     context.waitUntil(recordUsage(env.USAGE, { client, ...usage })),
                 );
             }

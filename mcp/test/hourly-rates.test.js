@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseOpenExchangeRates, refreshStoredRates, readRates, MAX_AGE_MS } from '../src/hourly-rates.js';
+import { parseOpenExchangeRates, checkAgainstDaily, refreshStoredRates, readRates, MAX_AGE_MS } from '../src/hourly-rates.js';
 
 const publishedAt = Date.UTC(2026, 9, 5, 15, 0, 0);
 const hourlyFeed = { timestamp: publishedAt / 1000, base: 'USD', rates: { USD: 1, CAD: 1.42, EUR: 0.889 } };
@@ -33,13 +33,13 @@ test('rejects an hourly feed with missing or non-positive rates', () => {
 
 test('saves fresh hourly rates on each scheduled refresh', async () => {
     const store = memoryStore();
-    await refreshStoredRates({ fetchHourly: async () => hourlyFeed, store });
+    await refreshStoredRates({ fetchHourly: async () => hourlyFeed, fetchDaily: async () => dailyRates, store });
     assert.equal(store.peek().rates.CAD, 1.42);
 });
 
 test('keeps the last good rates when the hourly feed fails', async () => {
     const store = memoryStore(parseOpenExchangeRates(hourlyFeed));
-    await assert.rejects(refreshStoredRates({ fetchHourly: async () => { throw new Error('feed down'); }, store }), /feed down/);
+    await assert.rejects(refreshStoredRates({ fetchHourly: async () => { throw new Error('feed down'); }, fetchDaily: async () => dailyRates, store }), /feed down/);
     assert.equal(store.peek().rates.CAD, 1.42);
 });
 
@@ -58,4 +58,20 @@ test('falls back to the daily feeds when stored rates are too old', async () => 
 test('falls back to the daily feeds when nothing has been stored yet', async () => {
     const result = await readRates({ store: memoryStore(), now: publishedAt, fallback: async () => dailyRates });
     assert.equal(result.source, 'open.er-api.com');
+});
+
+// Real case, 2026-12-13: the hourly feed had South Sudan at 130 to the dollar, the daily feed 6,189.
+test('uses the daily rate where the hourly feed is missing a currency or far off', () => {
+    const hourly = { rates: { USD: 1, CAD: 1.42, SSP: 130.26, BTC: 0.00001 }, updated: '2026-12-13T21:00:00.000Z', source: 'openexchangerates.org' };
+    const daily = { rates: { USD: 1, CAD: 1.41, SSP: 6188.73, TVD: 1.53 }, updated: '2026-12-13T00:02:32.000Z', source: 'open.er-api.com' };
+    const checked = checkAgainstDaily(hourly, daily);
+    assert.deepEqual(checked.rates, { USD: 1, CAD: 1.42, SSP: 6188.73, TVD: 1.53 });
+    assert.deepEqual(checked.daily, { codes: ['SSP', 'TVD'], updated: daily.updated, source: daily.source });
+    assert.equal(checked.updated, hourly.updated);
+});
+
+test('keeps the last good rates when there is no daily feed to check against', async () => {
+    const store = memoryStore(parseOpenExchangeRates(hourlyFeed));
+    await assert.rejects(refreshStoredRates({ fetchHourly: async () => ({ ...hourlyFeed, rates: { USD: 1, CAD: 9 } }), fetchDaily: async () => { throw new Error('daily down'); }, store }), /daily down/);
+    assert.equal(store.peek().rates.CAD, 1.42);
 });

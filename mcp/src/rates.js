@@ -3,7 +3,7 @@ const PRIMARY_FEED = 'https://open.er-api.com/v6/latest/USD';
 const BACKUP_FEED = 'https://latest.currency-api.pages.dev/v1/currencies/usd.json';
 const CACHE_SECONDS = 3600;
 
-async function fetchPrimary() {
+export async function fetchPrimary() {
     const response = await fetch(PRIMARY_FEED, { cf: { cacheTtl: CACHE_SECONDS, cacheEverything: true } });
     if (!response.ok) throw new Error(`primary feed returned ${response.status}`);
     const data = await response.json();

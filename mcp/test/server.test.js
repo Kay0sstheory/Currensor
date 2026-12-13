@@ -81,3 +81,42 @@ test('an AI app asking the connector for a stream is still told only POST works'
     const response = await visit('text/event-stream');
     assert.equal(response.status, 405);
 });
+
+// The store listing promises hourly rates, so the live server must read the hourly copy first.
+const convertLive = async (env, to = 'EUR') => {
+    const body = JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'convert_currency', arguments: { amount: 100, from: 'USD', to: [to] } } });
+    const response = await worker.fetch(new Request('https://x/mcp', { method: 'POST', body }), env, { waitUntil() {} });
+    return (await response.json()).result.structuredContent;
+};
+const withDailyFeed = async run => {
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = async () => Response.json({ result: 'success', rates: { USD: 1, EUR: 0.5 }, time_last_update_unix: 1790000000 });
+    try { return await run(); } finally { globalThis.fetch = realFetch; }
+};
+const storeHolding = updated => ({ get: async () => JSON.stringify({
+    rates: { USD: 1, EUR: 0.9, SSP: 6000 }, updated, source: 'openexchangerates.org',
+    daily: { codes: ['SSP'], updated: '2026-12-13T00:02:32.000Z', source: 'open.er-api.com' },
+}) });
+
+test('live conversions use the stored hourly rates', async () => {
+    const result = await withDailyFeed(() => convertLive({ RATES: storeHolding(new Date().toISOString()) }));
+    assert.equal(result.source, 'openexchangerates.org');
+    assert.equal(result.results[0].value, 90);
+});
+
+test('a conversion using a daily-only rate says so in its date and source', async () => {
+    const result = await withDailyFeed(() => convertLive({ RATES: storeHolding(new Date().toISOString()) }, 'SSP'));
+    assert.equal(result.source, 'open.er-api.com');
+    assert.equal(result.updated, '2026-12-13T00:02:32.000Z');
+});
+
+test('live conversions fall back to the daily feed when the hourly copy is old', async () => {
+    const result = await withDailyFeed(() => convertLive({ RATES: storeHolding('2026-01-01T00:00:00.000Z') }));
+    assert.equal(result.source, 'open.er-api.com');
+    assert.equal(result.results[0].value, 50);
+});
+
+test('live conversions fall back to the daily feed when the hourly storage fails', async () => {
+    const result = await withDailyFeed(() => convertLive({ RATES: { get: async () => { throw new Error('storage down'); } } }));
+    assert.equal(result.source, 'open.er-api.com');
+});

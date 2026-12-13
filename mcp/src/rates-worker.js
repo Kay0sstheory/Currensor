@@ -1,7 +1,7 @@
 // Small public rates service: refreshes hourly on a timer, serves the stored copy to the website.
 // Separate from the plugin server so that server stays exactly as the store reviewers saw it.
 import { fetchOpenExchangeRates, refreshStoredRates, readRates } from './hourly-rates.js';
-import { getUsdRates } from './rates.js';
+import { fetchPrimary, getUsdRates } from './rates.js';
 
 const HEADERS = {
     'Content-Type': 'application/json',
@@ -22,6 +22,6 @@ export default {
     },
 
     async scheduled(_event, env) {
-        await refreshStoredRates({ fetchHourly: () => fetchOpenExchangeRates(env.OXR_APP_ID), store: env.RATES });
+        await refreshStoredRates({ fetchHourly: () => fetchOpenExchangeRates(env.OXR_APP_ID), fetchDaily: fetchPrimary, store: env.RATES });
     },
 };

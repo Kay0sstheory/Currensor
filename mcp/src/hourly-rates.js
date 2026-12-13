@@ -22,14 +22,31 @@ export async function fetchOpenExchangeRates(appId) {
     return response.json();
 }
 
-export async function refreshStoredRates({ fetchHourly, store }) {
-    const parsed = parseOpenExchangeRates(await fetchHourly());
-    await store.put(STORE_KEY, JSON.stringify(parsed));
-    return parsed;
+// The hourly feed carries stale rates for a few currencies (South Sudan was off 47 times) and lacks
+// others, so a currency it misses or disagrees on this much takes the daily feed's rate.
+const MAX_GAP = 0.1;
+
+export function checkAgainstDaily(hourly, daily) {
+    const rates = {};
+    const dailyCodes = [];
+    for (const [code, dailyRate] of Object.entries(daily.rates)) {
+        const hourlyRate = hourly.rates[code];
+        const trusted = hourlyRate && Math.abs(hourlyRate / dailyRate - 1) <= MAX_GAP;
+        rates[code] = trusted ? hourlyRate : dailyRate;
+        if (!trusted) dailyCodes.push(code);
+    }
+    return { ...hourly, rates, daily: { codes: dailyCodes, updated: daily.updated, source: daily.source } };
+}
+
+// If either feed fails nothing is saved; the stored copy ages out and readers go to the daily feeds.
+export async function refreshStoredRates({ fetchHourly, fetchDaily, store }) {
+    const checked = checkAgainstDaily(parseOpenExchangeRates(await fetchHourly()), await fetchDaily());
+    await store.put(STORE_KEY, JSON.stringify(checked));
+    return checked;
 }
 
 export async function readRates({ store, now = Date.now(), fallback }) {
-    const saved = await store.get(STORE_KEY);
+    const saved = await store.get(STORE_KEY).catch(() => null);
     if (saved) {
         const stored = JSON.parse(saved);
         if (now - Date.parse(stored.updated) <= MAX_AGE_MS) return stored;

@@ -31,7 +31,7 @@ https://currensor-mcp.currensor-mcp.workers.dev/mcp
 
 Then ask: *"Use Currensor to convert 250 CAD to INR, EUR and JPY."*
 
-- Live mid-market rates for 166 currencies, refreshed daily, with a backup rate feed
+- Live mid-market rates for 166 currencies, refreshed hourly (a few rarer ones daily), with backup rate feeds
 - No sign-in, no API key, nothing about you stored. The server keeps only anonymous daily counts (which app, which currency pair) to see if people find it useful
 - Free and open source: the server is in [`mcp/`](mcp/) and runs on Cloudflare Workers
 
