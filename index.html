@@ -3,13 +3,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Currensor — Currency Converter</title>
+    <title>Multiple Currency Converter: Convert to 5 Currencies at Once</title>
+    <link rel="canonical" href="https://kay0sstheory.github.io/Currensor/">
     <link rel="icon" href="docs/icon.svg" type="image/svg+xml">
     <link rel="apple-touch-icon" href="https://currensor-mcp.currensor-mcp.workers.dev/icon.png">
-    <meta name="description" content="A sleek currency converter. Compare up to 5 currencies at once with live exchange rates. One HTML file, zero setup.">
-    <meta name="keywords" content="currency converter, exchange rate, forex, money converter, free tool, live rates">
-    <meta property="og:title" content="Currensor — Currency Converter">
-    <meta property="og:description" content="Convert between 50+ currencies instantly with live rates. Free, fast, no signup.">
+    <meta name="google-site-verification" content="oXyBztk-P-3hvBvWyviPAB2R6kOMYOCowVzyXyUsQIo">
+    <meta name="description" content="See one amount in up to 5 currencies. Hourly rates. Free, no sign-up.">
+    <meta property="og:title" content="Multiple Currency Converter: Convert to 5 Currencies at Once">
+    <meta property="og:description" content="See one amount in up to 5 currencies. Hourly rates. Free, no sign-up.">
+    <meta property="og:url" content="https://kay0sstheory.github.io/Currensor/">
+    <meta property="og:image" content="https://currensor-mcp.currensor-mcp.workers.dev/icon.png">
     <meta property="og:type" content="website">
     <meta name="theme-color" content="#E8FF59" id="metaTheme">
 
@@ -228,6 +231,12 @@
         .footer-text a:hover { text-decoration: underline; }
         .footer-sub { font-size: 0.55rem; color: var(--text-dim); margin-top: 0.4rem; opacity: 0.6; }
 
+        /* ── About ── */
+        .page-heading { font-size: 1.05rem; font-weight: 700; margin-top: 0.5rem; }
+        .about { margin-top: 1.5rem; text-align: center; font-size: 0.85rem; line-height: 1.5; opacity: 0.75; }
+        .about p + p { margin-top: 0.5rem; }
+        .about a, .footer-sub a { color: inherit; }
+
         /* ── Responsive ── */
         @media (max-width: 440px) {
             body { padding: 1.5rem 1rem 3rem; }
@@ -248,7 +257,8 @@
     <div class="app">
         <div class="header">
             <div class="logo">Curren<span>$</span>or</div>
-            <div class="tagline">Compare up to 5 currencies at once</div>
+            <h1 class="page-heading">Multiple currency converter</h1>
+            <div class="tagline">Enter one amount and see it in up to 5 currencies at once.</div>
             <div class="header-controls">
                 <div class="live-badge" id="liveBadge">
                     <span class="live-dot"></span>
@@ -282,9 +292,15 @@
             <button class="action-btn" id="shareBtn"><span class="action-icon">🎴</span> Share Card</button>
         </div>
 
+        <section class="about">
+            <p>Compare supplier quotes, check invoices, or price orders for several countries.</p>
+            <p>Mid-market rates, updated hourly. Your bank may add its own margin.</p>
+            <p>Also works inside <a href="https://github.com/Kay0sstheory/Currensor#use-it-inside-claude-or-chatgpt">Claude and ChatGPT</a>, with 166 currencies.</p>
+        </section>
+
         <div class="footer">
             <div class="footer-text">Built by <a href="https://github.com/Kay0sstheory" target="_blank">Kay0sstheory</a> — Powered by curiosity</div>
-            <div class="footer-sub">v2.1 — Rates update hourly</div>
+            <div class="footer-sub">v2.1 — Rates update hourly · <a href="https://www.exchangerate-api.com">Rates By Exchange Rate API</a> (backup) · <a href="privacy.html">Privacy</a></div>
         </div>
     </div>
 
