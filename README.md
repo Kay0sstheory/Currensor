@@ -75,8 +75,8 @@ Already live at **[kay0sstheory.github.io/Currensor](https://kay0sstheory.github
 
 - Pure HTML, CSS, JavaScript — no frameworks, no libraries
 - Hourly rates service on Cloudflare Workers (primary, source in [`mcp/`](mcp/)) + [Open Exchange Rates API](https://open.er-api.com/) and [Currency API](https://github.com/fawazahmed0/exchange-api) (daily backups)
-- Twemoji CDN for cross-platform flag rendering
-- DM Sans + Space Mono fonts via Google Fonts
+- [Twemoji](https://github.com/twitter/twemoji) flag images (CC-BY 4.0), served from this site
+- DM Sans + Space Mono fonts (SIL Open Font License), served from this site
 - Canvas API for shareable card generation
 - Dark/light themes via CSS variables with localStorage persistence
 - Mobile-responsive down to 360px viewport
