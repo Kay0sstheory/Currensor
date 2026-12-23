@@ -9,10 +9,7 @@
     "deploy": "wrangler deploy",
     "test": "node --test test/*.test.js",
     "usage": "sh scripts/usage-report.sh",
-    "migrate": "wrangler d1 migrations apply currensor-usage --remote",
-    "deploy:staging": "wrangler deploy --env staging",
-    "migrate:staging": "wrangler d1 migrations apply currensor-usage-staging --remote --env staging",
-    "usage:staging": "sh scripts/usage-report.sh currensor-usage-staging staging"
+    "migrate": "wrangler d1 migrations apply currensor-usage --remote"
   },
   "devDependencies": {
     "wrangler": "^4.147.0"

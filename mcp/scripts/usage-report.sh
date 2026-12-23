@@ -1,5 +1,5 @@
 #!/bin/sh
-# Plain usage summary from the live counter. Run: npm run usage (or usage:staging for the test copy)
+# Plain usage summary from the live counter. Run: npm run usage
 cd "$(dirname "$0")/.." || exit 1
 DATABASE="${1:-currensor-usage}"
 ENV_FLAG="${2:+--env $2}"
