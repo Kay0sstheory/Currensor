@@ -53,6 +53,7 @@ const TOOLS = [
                 fromName: { type: 'string' },
                 fromFlag: { type: 'string' },
                 zeroDecimal: { type: 'array', items: { type: 'string' }, description: 'Codes shown without decimals.' },
+                lakhGrouping: { type: 'array', items: { type: 'string' }, description: 'Codes whose digits group as 1,23,45,678.' },
                 results: {
                     type: 'array',
                     items: {

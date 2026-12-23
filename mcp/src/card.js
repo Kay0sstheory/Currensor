@@ -57,7 +57,8 @@ export const CARD_HTML = `<!doctype html>
   function digitsFor(code) { return state && state.zeroDecimal.indexOf(code) >= 0 ? 0 : 2; }
   function format(value, code) {
     var d = digitsFor(code);
-    return value.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    var lakh = state && state.lakhGrouping && state.lakhGrouping.indexOf(code) >= 0;
+    return value.toLocaleString(lakh ? 'en-IN' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
   function formatRate(rate) {
     return rate >= 100 ? rate.toFixed(2) : rate >= 1 ? rate.toFixed(4) : rate.toPrecision(4);

@@ -1,5 +1,7 @@
 // Same rule as the web app: these currencies have no minor unit in everyday use.
 const ZERO_DECIMAL = new Set(['JPY', 'KRW', 'VND', 'IDR', 'CLP', 'HUF', 'ISK', 'UGX', 'PYG']);
+// These group digits as 1,23,45,678 (lakh and crore).
+const LAKH_GROUPING = new Set(['INR', 'BDT', 'NPR', 'BTN']);
 const MAX_TARGETS = 12;
 
 const currencyNames = new Intl.DisplayNames(['en'], { type: 'currency' });
@@ -22,7 +24,7 @@ export function currencyFlag(code) {
 
 export function formatAmount(value, code) {
     const digits = ZERO_DECIMAL.has(code) ? 0 : 2;
-    return value.toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
+    return value.toLocaleString(LAKH_GROUPING.has(code) ? 'en-IN' : 'en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits });
 }
 
 function requireKnown(code, usdRates) {
@@ -60,6 +62,7 @@ export function convert({ amount, from, to }, usdRates) {
         fromName: currencyName(fromCode),
         fromFlag: currencyFlag(fromCode),
         zeroDecimal: [...ZERO_DECIMAL],
+        lakhGrouping: [...LAKH_GROUPING],
         results,
     };
 }
