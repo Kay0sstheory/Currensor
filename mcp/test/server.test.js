@@ -120,3 +120,10 @@ test('live conversions fall back to the daily feed when the hourly storage fails
     const result = await withDailyFeed(() => convertLive({ RATES: { get: async () => { throw new Error('storage down'); } } }));
     assert.equal(result.source, 'open.er-api.com');
 });
+
+test('the card credits the backup rate supplier with a link', async () => {
+    const reply = await (await post({ jsonrpc: '2.0', id: 9, method: 'resources/read', params: { uri: 'ui://currensor/card.html' } })).json();
+    const html = reply.result.contents[0].text;
+    assert.match(html, /<a [^>]*href="https:\/\/www\.exchangerate-api\.com"[^>]*>Rates By Exchange Rate API<\/a>/);
+    assert.match(html, /ui\/open-link/);
+});

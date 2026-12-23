@@ -27,6 +27,8 @@ export const CARD_HTML = `<!doctype html>
   .head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 12px; }
   .brand { font-weight: 700; font-size: 15px; letter-spacing: -0.01em; }
   .brand span { color: var(--accent); }
+  .credit { margin-top: 10px; font-size: 11px; text-align: right; }
+  .credit a { color: var(--dim); }
   .stamp { font-size: 11px; color: var(--dim); font-family: 'Space Mono', ui-monospace, monospace; }
   .from { display: flex; align-items: center; gap: 10px; background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; }
   .flag { font-size: 22px; line-height: 1; }
@@ -48,6 +50,7 @@ export const CARD_HTML = `<!doctype html>
 <div class="card" id="card">
   <div class="head"><div class="brand">Curren<span>$</span>or</div><div class="stamp" id="stamp"></div></div>
   <div id="content"><div class="empty">Waiting for rates…</div></div>
+  <div class="credit"><a id="credit" href="https://www.exchangerate-api.com" target="_blank" rel="noopener">Rates By Exchange Rate API</a></div>
 </div>
 <script>
 (function () {
@@ -57,7 +60,8 @@ export const CARD_HTML = `<!doctype html>
   function digitsFor(code) { return state && state.zeroDecimal.indexOf(code) >= 0 ? 0 : 2; }
   function format(value, code) {
     var d = digitsFor(code);
-    return value.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    var lakh = state && state.lakhGrouping && state.lakhGrouping.indexOf(code) >= 0;
+    return value.toLocaleString(lakh ? 'en-IN' : 'en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
   }
   function formatRate(rate) {
     return rate >= 100 ? rate.toFixed(2) : rate >= 1 ? rate.toFixed(4) : rate.toPrecision(4);
@@ -116,6 +120,14 @@ export const CARD_HTML = `<!doctype html>
     var width = Math.ceil(document.documentElement.clientWidth);
     notify('ui/notifications/size-changed', { width: width, height: Math.ceil(document.body.scrollHeight) });
   }
+
+  // The card sits in a locked frame, so the host has to open links for us.
+  document.getElementById('credit').addEventListener('click', function (event) {
+    event.preventDefault();
+    var url = event.currentTarget.href;
+    if (window.openai && window.openai.openExternal) window.openai.openExternal({ href: url });
+    else request('ui/open-link', { url: url });
+  });
 
   var initId = null;
   window.addEventListener('message', function (event) {

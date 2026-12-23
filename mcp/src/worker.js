@@ -27,8 +27,10 @@ const TOOLS = [
         name: 'convert_currency',
         title: 'Convert currency',
         description:
-            'Convert an amount from one currency into one or more others at live market rates, shown as an interactive card. ' +
-            'Use ISO 4217 codes (USD, EUR, INR, JPY…). Covers 166 currencies, refreshed hourly.',
+            'Live exchange rates and currency conversion: how much an amount of money is worth in other currencies right now, ' +
+            'e.g. "250 CAD in rupees", "euro to dollar rate today", "what is ¥5,000 in pounds". ' +
+            'Returns current market rates for 166 currencies (refreshed hourly), shown as an interactive card with an editable amount. ' +
+            'Takes ISO 4217 codes (USD, EUR, INR, JPY…); everyday names like rupees, yen, pesos or pounds map to those codes.',
         inputSchema: {
             type: 'object',
             properties: {
@@ -52,6 +54,7 @@ const TOOLS = [
                 fromName: { type: 'string' },
                 fromFlag: { type: 'string' },
                 zeroDecimal: { type: 'array', items: { type: 'string' }, description: 'Codes shown without decimals.' },
+                lakhGrouping: { type: 'array', items: { type: 'string' }, description: 'Codes whose digits group as 1,23,45,678.' },
                 results: {
                     type: 'array',
                     items: {
@@ -72,7 +75,7 @@ const TOOLS = [
             },
             required: ['amount', 'from', 'fromName', 'fromFlag', 'zeroDecimal', 'results', 'updated', 'source'],
         },
-        annotations: { readOnlyHint: true, destructiveHint: false, openWorldHint: true, idempotentHint: true },
+        annotations: { title: 'Convert currency', readOnlyHint: true, destructiveHint: false, openWorldHint: true, idempotentHint: true },
         _meta: CARD_LINK,
     },
 ];

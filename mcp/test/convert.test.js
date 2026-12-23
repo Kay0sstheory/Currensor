@@ -46,3 +46,15 @@ test('currencies without a single country get a globe instead of a broken flag',
     assert.equal(currencyFlag('XAF'), '🌐');
     assert.equal(currencyFlag('CAD'), '🇨🇦');
 });
+
+test('Indian, Bangladeshi, Nepali and Bhutanese amounts use lakh and crore commas', () => {
+    const rates = { USD: 1, INR: 1, BDT: 1, NPR: 1, BTN: 1, PKR: 1 };
+    const { results } = convert({ amount: 12345678.9, from: 'USD', to: ['INR', 'BDT', 'NPR', 'BTN', 'PKR'] }, rates);
+    assert.deepEqual(results.map(r => r.display),
+        ['1,23,45,678.90', '1,23,45,678.90', '1,23,45,678.90', '1,23,45,678.90', '12,345,678.90']);
+});
+
+test('the result tells the card which currencies use lakh commas', () => {
+    const result = convert({ from: 'USD', to: ['INR'] }, usdRates);
+    assert.deepEqual(result.lakhGrouping, ['INR', 'BDT', 'NPR', 'BTN']);
+});
