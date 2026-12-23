@@ -521,10 +521,23 @@
         }
 
         // ── Formatting ──
-        function formatNum(num, code) {
+        // Commas follow the currency, not the browser's language: these group as 1,23,45,678.
+        const LAKH_GROUPING = new Set(['INR','BDT']);
+
+        function groupLakh(text, num, locale) {
+            const parts = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).formatToParts(num);
+            const separator = parts.find(p => p.type === 'group')?.value;
+            if (!separator) return text;
+            const whole = parts.filter(p => p.type === 'integer').map(p => p.value).join('');
+            const grouped = whole.replace(/(?!^)(?=(?:..)*...$)/g, separator);
+            return grouped + parts.filter(p => p.type === 'decimal' || p.type === 'fraction').map(p => p.value).join('');
+        }
+
+        function formatNum(num, code, locale) {
             if (num === 0) return '0.00';
-            if (ZERO_DECIMAL.has(code)) return Math.round(num).toLocaleString();
-            return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            if (ZERO_DECIMAL.has(code)) return Math.round(num).toLocaleString(locale);
+            const text = num.toLocaleString(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            return LAKH_GROUPING.has(code) ? groupLakh(text, num, locale) : text;
         }
 
         function convert(fromCode, toCode, amt) {
