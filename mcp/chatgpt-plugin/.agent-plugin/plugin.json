@@ -1,6 +1,6 @@
 {
   "name": "currensor",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Live currency conversion for 166 currencies, shown as an interactive card with an editable amount.",
   "author": {
     "name": "Kay0sstheory",
@@ -8,8 +8,8 @@
   },
   "interface": {
     "displayName": "Currensor",
-    "shortDescription": "Live currency conversion",
-    "longDescription": "Convert any amount between 166 currencies at live mid-market rates. Ask in plain words, like \"250 CAD in rupees, euros and yen\", and Currensor shows an interactive card with every result side by side. Change the amount on the card and all currencies update instantly, with no new request. Rates refresh hourly from public rate services, with a backup source if one is down. No sign-in, no API key, and nothing about you is stored.",
+    "shortDescription": "Multiple currency converter",
+    "longDescription": "Currensor is a multiple currency converter. Convert any amount between 166 currencies at live mid-market rates. Ask in plain words, like \"250 CAD in rupees, euros and yen\", and Currensor shows an interactive card with every result side by side. Change the amount on the card and all currencies update instantly, with no new request. Rates refresh hourly from public rate services, with a backup source if one is down. No sign-in, no API key, and nothing about you is stored.",
     "developerName": "Kay0sstheory",
     "category": "Finance",
     "websiteURL": "https://github.com/Kay0sstheory/Currensor",
@@ -17,9 +17,6 @@
     "privacyPolicyURL": "https://kay0sstheory.github.io/Currensor/privacy.html",
     "termsOfServiceURL": "https://kay0sstheory.github.io/Currensor/terms.html",
     "logo": "./assets/logo.png",
-    "screenshots": [
-      "./assets/screenshot-card.png"
-    ],
     "capabilities": [
       "Read"
     ]
@@ -79,7 +76,8 @@
         "demo_recording_url": "https://youtu.be/8yRNPmepvnA"
       },
       "publication": {
-        "release_notes": "First release: live conversion for 166 currencies with an interactive, editable card."
+        "release_notes": "Clearer listing wording and availability in every supported country. No change to the conversion tool.",
+        "countries": []
       }
     }
   }
