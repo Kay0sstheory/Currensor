@@ -63,3 +63,10 @@ test('connections and successful conversions are reported for counting, failures
     await send({ jsonrpc: '2.0', id: 3, method: 'tools/call', params: { name: 'convert_currency', arguments: { from: 'USD', to: ['ZZZ'] } } });
     assert.deepEqual(seen, [{ event: 'connect' }, { event: 'convert', from: 'USD', to: ['INR'] }]);
 });
+
+test('the card credits the backup rate supplier with a link', async () => {
+    const reply = await (await post({ jsonrpc: '2.0', id: 9, method: 'resources/read', params: { uri: 'ui://currensor/card.html' } })).json();
+    const html = reply.result.contents[0].text;
+    assert.match(html, /<a [^>]*href="https:\/\/www\.exchangerate-api\.com"[^>]*>Rates By Exchange Rate API<\/a>/);
+    assert.match(html, /ui\/open-link/);
+});
