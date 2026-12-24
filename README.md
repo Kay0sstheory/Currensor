@@ -8,6 +8,8 @@ A sleek currency converter you can self-host in seconds. Compare up to 5 currenc
 
 [![Currensor MCP server](https://mcprush.com/badge/currensor-mcp/card.svg)](https://mcprush.com/to/currensor-mcp?ref=badge)
 
+[![Vibe Shipped MCP](https://vibeshipped.io/badge/mcp/currensor.svg)](https://vibeshipped.io/directory/mcp-servers/currensor)
+
 **[→ Try it live](https://kay0sstheory.github.io/Currensor/)** · **[→ Use it inside Claude or ChatGPT](#use-it-inside-claude-or-chatgpt)**
 
 ---
@@ -18,18 +20,23 @@ Currensor also runs as a plugin (an MCP server) for Claude and ChatGPT. Ask for 
 
 <img src="docs/claude-card.png" alt="Currensor card inside a Claude chat" width="600">
 
-**Plugin address:**
+**Add it from the store:**
+
+- **Claude:** [claude.ai/directory/currensor](https://claude.ai/directory/currensor)
+- **ChatGPT:** [Currensor in the ChatGPT store](https://chatgpt.com/plugins/plugin_asdk_app_6ac137cf0fc081918bcde5f77497877c)
+
+Then ask: *"Use Currensor to convert 250 CAD to INR, EUR and JPY."*
+
+<details>
+<summary>Using another AI app? Connect it by address</summary>
 
 ```
 https://currensor-mcp.currensor-mcp.workers.dev/mcp
 ```
 
-| App | How to add it |
-|---|---|
-| **Claude** | Settings → Connectors → Add custom connector → paste the address → choose *No sign-in* |
-| **ChatGPT** | Settings → Plugins → Developer mode on, then **+** → Create custom MCP server → paste the address → *No Auth* |
+It is a remote MCP server (Streamable HTTP) and needs no sign-in.
 
-Then ask: *"Use Currensor to convert 250 CAD to INR, EUR and JPY."*
+</details>
 
 - Live mid-market rates for 166 currencies, refreshed hourly (a few rarer ones daily), with backup rate feeds
 - No sign-in, no API key, nothing about you stored. The server keeps only anonymous daily counts (which app, which currency pair) to see if people find it useful
